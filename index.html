@@ -80,6 +80,17 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .rules li{counter-increment:r;position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--line)}
 .rules li::before{content:counter(r);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--wine);color:#fff;font-family:Jua,sans-serif;display:grid;place-items:center;font-size:15px}
 .rules b{font-family:Jua,sans-serif;font-weight:400;font-size:17px}
+.prow{display:flex;gap:6px;align-items:center;margin-top:8px;position:relative}
+.prow .num{flex:none;width:26px;text-align:center;color:var(--soft);font-size:14px}
+.prow input{flex:1 1 auto}
+.prow .fam{flex:none;white-space:nowrap;min-height:44px;padding:4px 10px;font-size:13px;border-radius:10px;background:transparent;color:var(--soft);border:1px dashed var(--line)}
+.prow .fam[aria-pressed=true]{background:var(--gold);color:#3a2408;border:1px solid var(--gold)}
+.prow .del{flex:none;width:44px;min-height:44px;padding:0;font-size:22px;line-height:1;background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:10px}
+.prow.linked::before{content:"";position:absolute;left:12px;top:-14px;width:3px;height:22px;background:var(--gold);border-radius:2px}
+.addp{width:100%;margin-top:10px;background:transparent;color:var(--wine);border:1.5px dashed var(--wine);font-family:Jua,sans-serif;font-size:18px}
+:root[data-theme=dark] .addp{color:#f0a7b4;border-color:#f0a7b4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .addp{color:#f0a7b4;border-color:#f0a7b4}}
+.cnt{float:right;font-weight:400;color:var(--soft);font-size:14px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
 .after{opacity:0;transition:opacity .5s .9s;max-width:30em}
 .after.on{opacity:1}
@@ -133,7 +144,8 @@ function draw(names,fam){
 
 /* ---- organizer ---- */
 function setup(){
-  const d=store.get('manito:form2')||{t:'한소망교회 12052 목장 마니또',day:'12월 24일 성탄 예배',bud:'1만원 이내',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!',n:'김은혜\n박소망\n이믿음 / 이사랑\n최기쁨\n정평안\n한온유\n윤충성'};
+  const d=store.get('manito:form3')||{t:'한소망교회 12052 목장 마니또',day:'12월 24일 성탄 예배',bud:'1만원 이내',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!'};
+  rows=Array.isArray(d.rows)&&d.rows.length?d.rows:[{n:'',f:false},{n:'',f:false},{n:'',f:false},{n:'',f:false}];
   $('#app').innerHTML=`
   <section class="card">
     <details><summary>마니또 방식 한눈에 보기</summary>
@@ -148,23 +160,48 @@ function setup(){
     <label for="t">모임 이름</label><input id="t" maxlength="40">
     <div class="two"><div><label for="day">공개일</label><input id="day" maxlength="30" placeholder="예: 12월 24일 성탄 예배"></div><div><label for="bud">선물 금액</label><input id="bud" maxlength="30" placeholder="예: 1만원 이내"></div></div>
     <label for="m">한마디 (선택)</label><input id="m" maxlength="120">
-    <label for="n">참가자 이름 (한 줄에 한 명)</label>
-    <textarea id="n" spellcheck="false"></textarea>
-    <p class="muted">아래 이름은 예시예요. 지우고 입력하세요. 부부나 가족처럼 서로 걸리면 안 되는 사람은 <b>한 줄에 / 로 묶어</b> 주세요. 예: 이믿음 / 이사랑</p>
+    <label>참가자 이름 <span class="cnt" id="cnt"></span></label>
+    <div id="plist"></div>
+    <button class="addp" id="addp" type="button">+ 인원 추가</button>
+    <p class="muted">부부나 가족처럼 서로 걸리면 안 되는 사람은 아래 사람 칸의 <b>위와 가족</b>을 눌러 묶어 주세요. 금색 선으로 이어진 사람끼리는 서로 안 걸려요.</p>
     <div class="err" id="err" role="alert"></div>
     <button class="btn" id="go">마니또 추첨하기</button>
   </section>
   <div id="out"></div>`;
-  $('#t').value=d.t;$('#m').value=d.m;$('#day').value=d.day||'';$('#bud').value=d.bud||'';$('#n').value=d.n;
+  $('#t').value=d.t;$('#m').value=d.m;$('#day').value=d.day||'';$('#bud').value=d.bud||'';
+  renderRows();
+  $('#addp').onclick=()=>{rows.push({n:'',f:false});renderRows();saveForm();focusRow(rows.length-1)};
+  ['t','m','day','bud'].forEach(id=>$('#'+id).addEventListener('input',saveForm));
   $('#go').onclick=make;
 }
+let rows=[];
+function formVals(){return{t:$('#t').value.trim()||'마니또',m:$('#m').value.trim(),day:$('#day').value.trim(),bud:$('#bud').value.trim(),rows}}
+function saveForm(){store.set('manito:form3',formVals())}
+function focusRow(i){const el=document.querySelectorAll('#plist .pn')[i];if(el)el.focus()}
+function renderRows(){
+  $('#plist').innerHTML=rows.map((r,i)=>`<div class="prow${i>0&&r.f?' linked':''}" data-i="${i}">
+    <span class="num">${i+1}</span>
+    <input class="pn" maxlength="20" enterkeyhint="next" aria-label="참가자 ${i+1} 이름" placeholder="${i===0?'예: 홍길동':'이름'}" value="${esc(r.n)}">
+    ${i>0?`<button type="button" class="fam" aria-pressed="${!!r.f}" title="바로 위 사람과 가족으로 묶기">위와 가족</button>`:''}
+    <button type="button" class="del" aria-label="${i+1}번 삭제">×</button></div>`).join('');
+  const cnt=()=>{$('#cnt').textContent=rows.filter(r=>r.n.trim()).length+'명'};cnt();
+  document.querySelectorAll('#plist .prow').forEach(el=>{
+    const i=+el.dataset.i,inp=el.querySelector('.pn');
+    inp.oninput=()=>{rows[i].n=inp.value;cnt();saveForm()};
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(i===rows.length-1){rows.push({n:'',f:false});renderRows();saveForm()}focusRow(i+1)}};
+    const fb=el.querySelector('.fam');if(fb)fb.onclick=()=>{rows[i].f=!rows[i].f;renderRows();saveForm()};
+    el.querySelector('.del').onclick=()=>{
+      if(rows.length<=1){rows[0]={n:'',f:false}}else{rows.splice(i,1);if(rows[0])rows[0].f=false}
+      renderRows();saveForm()};
+  });
+}
 function make(){
-  const t=$('#t').value.trim()||'마니또',m=$('#m').value.trim(),day=$('#day').value.trim(),bud=$('#bud').value.trim(),raw=$('#n').value;
-  store.set('manito:form2',{t,m,day,bud,n:raw});
-  const names=[],fam=[];let fid=0;
-  raw.split('\n').forEach(line=>{const ps=line.split(/[\/,]/).map(s=>s.trim()).filter(Boolean);const f=ps.length>1?fid++:null;ps.forEach(p=>{names.push(p);fam.push(f)})});
+  const {t,m,day,bud}=formVals();saveForm();
+  const names=[],fam=[];let fid=-1;
+  rows.forEach((r,i)=>{const nm=r.n.trim().replace(/\s+/g,' ');if(!(i>0&&r.f))fid++;if(nm){names.push(nm);fam.push(fid)}});
   const err=$('#err');err.textContent='';
-  const dup=names.find((x,i)=>names.indexOf(x)!==i);
+  const nk=names.map(x=>x.replace(/\s+/g,'').replace(/님$/,''));
+  const dup=names.find((x,i)=>nk.indexOf(nk[i])!==i);
   if(names.length<3)return err.textContent='3명 이상 입력해 주세요.';
   if(dup)return err.textContent=`같은 이름이 두 번 있어요: ${dup} (예: ${dup}A, ${dup}B 처럼 구분해 주세요)`;
   const a=draw(names,fam);
