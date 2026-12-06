@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="링크를 눌러 내 이름을 고르면 나의 마니또가 공개돼요">
+<meta property="og:title" content="한소망교회 12052 목장 마니또">
+<meta property="og:description" content="링크를 눌러 내 이름을 고르면 나의 마니또가 공개돼요 🤫">
+<meta property="og:image" content="https://lkcrla1-gif.github.io/manito/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<title>한소망교회 12052 목장 마니또</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 따뜻하고 다정한 교회 모임, 성탄 시즌의 설렘
+   IDEA: 봉랍으로 봉인된 편지봉투 — 누르면 열리고 마니또 이름이 적힌 카드가 올라온다
+   PICTURE: 화면 중앙의 큰 봉투와 십자 봉랍
+   COLOUR and TYPE: 와인 레드 바탕 + 크라프트 봉투 + 금색 봉랍 / Jua 제목, Gowun Dodum 본문
+   LAYOUT: 한 열, 휴대폰 우선(카톡 인앱 브라우저), 최대 640px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170a0e);--ink:light-dark(#2a1418,#f6ebe6);--soft:light-dark(#7a5a60,#c9aeb3);
+--wine:#6b1426;--wine2:#4a0d1a;--gold:#e5b443;--line:light-dark(#ecdfe1,#3a2229);--card:light-dark(#fff,#22121a);--kraft:#e9d6b4;--kraft2:#d8bf93}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.hero{background:radial-gradient(120% 90% at 50% 0,#8a1d33,var(--wine) 55%,var(--wine2));color:#fff6ea;padding:40px max(5vw,18px) 34px;text-align:center}
+.hero h1{font-size:clamp(32px,8vw,46px)}
+.hero p{margin:10px auto 0;max-width:30em;color:#f1d9c8}
+.wrap{max-width:640px;margin:0 auto;padding:24px max(4vw,16px) 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:6px}
+.muted{color:var(--soft);font-size:14px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:light-dark(#fbf8f8,#1b0d13);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:190px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px}
+.btn{background:var(--wine);color:#fff;font-family:Jua,sans-serif;font-size:19px;width:100%}
+.btn:hover{background:#821a2f}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.sm{min-height:40px;padding:6px 12px;font-size:14px;border-radius:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>input{flex:1 1 200px}
+.err{color:#d23b4a;font-weight:700;margin-top:10px;min-height:1em}
+.msgbox{white-space:pre-wrap;background:light-dark(#faf3f4,#1b0d13);border-radius:12px;padding:12px 14px;font-size:14px;overflow-wrap:anywhere;margin:10px 0}
+.plist{list-style:none;padding:0;margin:10px 0 0}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.plist b{flex:1}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+.names button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-size:18px;font-family:Jua,sans-serif;min-height:56px}
+.names button:hover{border-color:var(--wine)}
+.names button.done{opacity:.45;text-decoration:line-through}
+.res td{padding:6px 4px;border-top:1px solid var(--line)}.res{width:100%;border-collapse:collapse;margin-top:8px}
+details summary{cursor:pointer;font-weight:700;padding:6px 0}
+.sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+.sheet.on{display:flex}
+.sheet .card{width:100%;max-width:440px;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1418;color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+/* envelope */
+.stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px}
+.env{position:relative;width:min(88vw,360px);aspect-ratio:3/2;margin:124px auto 18px;cursor:pointer;perspective:900px;background:none;padding:0;border-radius:6px}
+.env .back{position:absolute;inset:0;z-index:0;background:var(--kraft2);border-radius:6px}
+.env .letter{position:absolute;left:6%;right:6%;top:8%;bottom:6%;background:#fffdf8;color:#2a1418;border-radius:6px;padding:12% 8% 8%;transition:transform .9s cubic-bezier(.2,.8,.2,1) .35s;box-shadow:0 2px 8px #0002;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
+.env .front{position:absolute;inset:0;background:linear-gradient(160deg,var(--kraft),#dfc79e);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:6px;z-index:3;box-shadow:0 18px 30px -12px #0006}
+.env .flap{position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(180deg,#f0e0c2,var(--kraft2));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s ease;z-index:6}
+.env .seal{position:absolute;left:50%;top:60%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d27a,var(--gold) 45%,#a87a1c);box-shadow:0 3px 6px #0005,inset 0 -3px 6px #0003;z-index:4;transition:opacity .3s}
+.env .seal::before,.env .seal::after{content:"";position:absolute;background:#8a5e10;border-radius:2px;left:50%;top:50%}
+.env .seal::before{width:6px;height:34px;transform:translate(-50%,-55%)}
+.env .seal::after{width:24px;height:6px;transform:translate(-50%,-160%)}
+.env .to{position:absolute;left:0;right:0;bottom:12%;font-family:Jua,sans-serif;font-size:20px;color:#5a3a1a;z-index:5}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0}
+.env.open .letter{transform:translateY(-62%)}
+.letter .k{font-size:14px;color:#7a5a60}
+.letter .who{font-family:Jua,sans-serif;font-size:clamp(30px,9vw,40px);color:var(--wine);margin-top:4px}
+.hint{font-size:15px;color:var(--soft)}
+.after{opacity:0;transition:opacity .5s .9s;max-width:30em}
+.after.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><h1 id="ttl">한소망교회 12052 목장 마니또</h1><p id="sub">이름만 넣으면 추첨 링크가 만들어져요.<br>단톡방에 올리면 각자 눌러서 마니또를 확인해요.</p></header>
+<main class="wrap" id="app"></main>
+<div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const ARTIFACT_URL = "https://lkcrla1-gif.github.io/manito/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast = t => {const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800)};
+
+/* ---- encoding: JSON -> bytes -> XOR keystream -> base62 (letters+digits only) ---- */
+const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function ks(k0,k1,n){const o=new Uint8Array(n);let s=(k0<<8|k1)^0x5bd1;for(let i=0;i<n;i++){s=(s*1103515245+12345)&0x7fffffff;o[i]=(s>>16)&255}return o}
+function encode(obj){
+  const b=new TextEncoder().encode(JSON.stringify(obj)),k=crypto.getRandomValues(new Uint8Array(2)),m=ks(k[0],k[1],b.length);
+  const all=[1,k[0],k[1],...b.map((x,i)=>x^m[i])];let x=0n;for(const v of all)x=x*256n+BigInt(v);
+  let s='';while(x>0n){s=B62[Number(x%62n)]+s;x/=62n}return s;
+}
+function decode(s){
+  let x=0n;for(const c of s){const i=B62.indexOf(c);if(i<0)throw 0;x=x*62n+BigInt(i)}
+  const a=[];while(x>0n){a.unshift(Number(x%256n));x/=256n}
+  if(a[0]!==1)throw 0;const m=ks(a[1],a[2],a.length-3);
+  return JSON.parse(new TextDecoder().decode(new Uint8Array(a.slice(3).map((v,i)=>v^m[i]))));
+}
+function baseUrl(){
+  const saved=store.get('manito:base');if(saved)return saved;
+  const h=location.hostname;
+  if(location.protocol.startsWith('http')&&!/claude|anthropic|usercontent/.test(h))return location.href.split('#')[0];
+  return ARTIFACT_URL;
+}
+
+/* ---- draw: one random cycle (nobody gets themselves, no A<->B pairs when 3+), families never matched ---- */
+function draw(names,fam){
+  const n=names.length;
+  for(let t=0;t<30000;t++){
+    const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[o[i],o[j]]=[o[j],o[i]]}
+    let ok=true;for(let i=0;i<n&&ok;i++){const a=o[i],b=o[(i+1)%n];if(fam[a]!=null&&fam[a]===fam[b])ok=false}
+    if(ok){const r=Array(n);for(let i=0;i<n;i++)r[o[i]]=o[(i+1)%n];return r}
+  }
+  return null;
+}
+
+/* ---- organizer ---- */
+function setup(){
+  const d=store.get('manito:form2')||{t:'한소망교회 12052 목장 마니또',m:'12월 24일 성탄 예배 때 공개해요! 그때까지 몰래 기도하고 작은 친절을 베풀어 주세요.',n:'김은혜\n박소망\n이믿음 / 이사랑\n최기쁨\n정평안\n한온유\n윤충성'};
+  $('#app').innerHTML=`
+  <section class="card">
+    <h2>1. 모임 정보와 참가자</h2>
+    <label for="t">모임 이름</label><input id="t" maxlength="40">
+    <label for="m">안내 문구 (확인 화면에 보여요)</label><input id="m" maxlength="120">
+    <label for="n">참가자 이름 (한 줄에 한 명)</label>
+    <textarea id="n" spellcheck="false"></textarea>
+    <p class="muted">아래 이름은 예시예요. 지우고 입력하세요. 부부나 가족처럼 서로 걸리면 안 되는 사람은 <b>한 줄에 / 로 묶어</b> 주세요. 예: 이믿음 / 이사랑</p>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" id="go">마니또 추첨하기</button>
+  </section>
+  <div id="out"></div>`;
+  $('#t').value=d.t;$('#m').value=d.m;$('#n').value=d.n;
+  $('#go').onclick=make;
+}
+function make(){
+  const t=$('#t').value.trim()||'마니또',m=$('#m').value.trim(),raw=$('#n').value;
+  store.set('manito:form2',{t,m,n:raw});
+  const names=[],fam=[];let fid=0;
+  raw.split('\n').forEach(line=>{const ps=line.split(/[\/,]/).map(s=>s.trim()).filter(Boolean);const f=ps.length>1?fid++:null;ps.forEach(p=>{names.push(p);fam.push(f)})});
+  const err=$('#err');err.textContent='';
+  const dup=names.find((x,i)=>names.indexOf(x)!==i);
+  if(names.length<3)return err.textContent='3명 이상 입력해 주세요.';
+  if(dup)return err.textContent=`같은 이름이 두 번 있어요: ${dup} (예: ${dup}A, ${dup}B 처럼 구분해 주세요)`;
+  const a=draw(names,fam);
+  if(!a)return err.textContent='가족 묶음 조건으로는 추첨할 수 없어요. 묶음을 줄이거나 인원을 늘려 주세요.';
+  const base=baseUrl();
+  const g=encode({v:'g',t,m,n:names,a});
+  const groupLink=base+'#g'+g;
+  const per=names.map((nm,i)=>({nm,link:base+'#p'+encode({v:'p',t,m,g:nm,r:names[a[i]]})}));
+  const msg=`🎁 ${t}\n아래 링크를 눌러서 '내 이름'을 선택하면 나의 마니또가 공개돼요!\n(다른 사람 이름은 누르지 말아 주세요 🤫)\n\n${groupLink}`;
+  $('#out').innerHTML=`
+  <section class="card">
+    <h2>2. 단톡방에 공유하기</h2>
+    <p class="muted">추첨이 끝났어요. 결과는 이 화면에 나오지 않으니 진행자도 함께 참여할 수 있어요. 아래 문구를 복사해 카카오톡 단톡방에 붙여 넣으세요.</p>
+    ${base?'':'<p class="err">링크 주소가 비어 있어요. 아래 "링크 주소 설정"에 이 페이지 주소를 넣고 다시 추첨해 주세요.</p>'}
+    <div class="msgbox" id="msg"></div>
+    <button class="btn" id="cpMsg">문구 복사하기</button>
+  </section>
+  <section class="card">
+    <details><summary>더 비밀스럽게: 한 명씩 개인 링크 보내기</summary>
+      <p class="muted">단톡방 링크는 누가 남의 이름을 눌러 보면 결과가 보일 수 있어요. 각자에게 1:1 카톡으로 아래 개인 링크를 보내면 자기 마니또만 볼 수 있습니다. 같은 추첨 결과예요.</p>
+      <ul class="plist">${per.map((p,i)=>`<li><b>${esc(p.nm)}</b><button class="ghost sm" data-i="${i}">링크 복사</button></li>`).join('')}</ul>
+    </details>
+  </section>
+  <section class="card">
+    <details><summary>진행자용: 전체 결과 보기</summary>
+      <p class="muted">결과를 보면 진행자는 비밀을 알게 돼요. 분쟁이 생겼을 때만 여세요. 이 화면을 닫거나 다시 추첨하면 결과는 사라지니, 필요하면 캡처해 두세요.</p>
+      <button class="ghost sm" id="reveal">결과 보기</button><div id="resv"></div>
+    </details>
+  </section>
+  <section class="card">
+    <details><summary>링크 주소 설정</summary>
+      <p class="muted">공유 링크가 시작될 주소예요. 보통은 그대로 두면 됩니다. 이 파일을 다른 곳(Netlify, GitHub Pages 등)에 올렸다면 그 주소를 넣으세요.</p>
+      <div class="row"><input id="base"><button class="ghost sm" id="saveBase">저장 후 다시 추첨</button></div>
+    </details>
+  </section>`;
+  $('#msg').textContent=msg;
+  $('#base').value=base;
+  $('#cpMsg').onclick=()=>copy(msg,'단톡방 문구를 복사했어요');
+  document.querySelectorAll('.plist button').forEach(b=>b.onclick=()=>{const p=per[b.dataset.i];copy(`🎁 ${t}\n${p.nm}님만 보는 마니또 링크예요 🤫\n${p.link}`,`${p.nm}님 링크를 복사했어요`)});
+  $('#reveal').onclick=()=>{$('#resv').innerHTML=`<table class="res">${names.map((nm,i)=>`<tr><td>${esc(nm)}</td><td>→</td><td><b>${esc(names[a[i]])}</b></td></tr>`).join('')}</table>`};
+  $('#saveBase').onclick=()=>{const v=$('#base').value.trim().split('#')[0];store.set('manito:base',v||null);make();toast('주소를 저장했어요')};
+  $('#out').scrollIntoView({behavior:'smooth'});
+}
+async function copy(text,ok){
+  try{await navigator.clipboard.writeText(text);toast(ok)}
+  catch(e){
+    showSheet(`<h2>직접 복사해 주세요</h2><p class="muted">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 전체 선택 후 복사하세요.</p><textarea readonly style="min-height:160px">${esc(text)}</textarea><button class="btn" id="sx" style="margin-top:12px">닫기</button>`);
+    $('#sx').onclick=hideSheet;const ta=$('#sheetBody textarea');ta.focus();ta.select();
+  }
+}
+function showSheet(h){$('#sheetBody').innerHTML=h;$('#sheet').classList.add('on')}
+function hideSheet(){$('#sheet').classList.remove('on')}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')hideSheet()};
+
+/* ---- participant views ---- */
+function header(t){$('#ttl').textContent=t;$('#sub').textContent='나만 아는 비밀 친구를 확인하세요'}
+function envelope(giver,receiver,m){
+  $('#app').innerHTML=`<div class="stage">
+    <p class="hint" id="hint">봉투를 눌러 열어 보세요</p>
+    <button class="env" id="env" aria-label="봉투 열기">
+      <span class="back"></span>
+      <span class="letter"><span class="k" id="lk"></span><span class="who" id="lw"></span></span>
+      <span class="front"></span><span class="flap"></span><span class="seal"></span>
+      <span class="to" id="to"></span>
+    </button>
+    <div class="after" id="after">
+      <p id="am"></p>
+      <p class="muted">잊어버리지 않게 화면을 캡처해 두세요. 이 링크는 다른 사람에게 보여 주지 마세요.</p>
+    </div></div>`;
+  $('#to').textContent=giver+'님께';
+  $('#lk').textContent=giver+'님의 마니또는';
+  $('#lw').textContent=receiver+'님';
+  $('#am').textContent=m||'정해진 날까지 몰래 기도하고 작은 친절을 베풀어 주세요.';
+  $('#env').onclick=()=>{$('#env').classList.add('open');$('#after').classList.add('on');$('#hint').textContent=`${giver}님의 마니또가 정해졌어요`};
+}
+function groupView(d,code){
+  header(d.t);
+  const key='manito:g:'+code.slice(0,16),seen=store.get(key)||[];
+  const pick=i=>{
+    showSheet(`<h2>${esc(d.n[i])}님 맞으세요?</h2><p class="muted">본인 이름이 아니면 다른 사람의 비밀을 보게 돼요.</p><div class="row" style="margin-top:14px"><button class="btn" id="yes" style="flex:1">네, 제 이름이에요</button><button class="ghost" id="no">아니에요</button></div>`);
+    $('#no').onclick=hideSheet;
+    $('#yes').onclick=()=>{hideSheet();if(!seen.includes(i)){seen.push(i);store.set(key,seen)}envelope(d.n[i],d.n[d.a[i]],d.m)};
+  };
+  const list=()=>{
+    $('#app').innerHTML=`<section class="card"><h2>내 이름을 눌러 주세요</h2><p class="muted">총 ${d.n.length}명 참여 · 한 번 확인한 결과는 바뀌지 않아요</p><div class="names">${d.n.map((x,i)=>`<button data-i="${i}" class="${seen.includes(i)?'done':''}">${esc(x)}</button>`).join('')}</div></section>`;
+    document.querySelectorAll('.names button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  };
+  if(seen.length){
+    $('#app').innerHTML=`<section class="card"><h2>이 휴대폰에서 이미 확인했어요</h2><p class="muted">확인한 이름: <b id="sn"></b></p><div class="row" style="margin-top:12px"><button class="btn" id="again" style="flex:1">내 마니또 다시 보기</button></div><p class="muted" style="margin-top:14px">가족이 이 휴대폰으로 함께 확인해야 하나요? <button class="ghost sm" id="other">다른 이름 선택</button></p></section>`;
+    $('#sn').textContent=seen.map(i=>d.n[i]).join(', ');
+    $('#again').onclick=()=>{const i=seen[seen.length-1];envelope(d.n[i],d.n[d.a[i]],d.m)};
+    $('#other').onclick=list;
+  } else list();
+}
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(!h){$('#ttl').textContent='한소망교회 12052 목장 마니또';return setup()}
+  try{
+    const d=decode(h.slice(1));
+    if(h[0]==='g'&&d.v==='g')return groupView(d,h.slice(1));
+    if(h[0]==='p'&&d.v==='p'){header(d.t);return envelope(d.g,d.r,d.m)}
+    throw 0;
+  }catch(e){
+    $('#app').innerHTML=`<section class="card"><h2>링크가 올바르지 않아요</h2><p class="muted">카카오톡에서 링크가 잘렸을 수 있어요. 진행자에게 링크를 다시 받아 주세요.</p></section>`;
+  }
+}
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
