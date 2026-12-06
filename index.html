@@ -76,6 +76,11 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 .letter .k{font-size:14px;color:#7a5a60}
 .letter .who{font-family:Jua,sans-serif;font-size:clamp(30px,9vw,40px);color:var(--wine);margin-top:4px}
 .hint{font-size:15px;color:var(--soft)}
+.rules{text-align:left;margin:18px 0 0;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--line)}
+.rules li::before{content:counter(r);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--wine);color:#fff;font-family:Jua,sans-serif;display:grid;place-items:center;font-size:15px}
+.rules b{font-family:Jua,sans-serif;font-weight:400;font-size:17px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
 .after{opacity:0;transition:opacity .5s .9s;max-width:30em}
 .after.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -88,7 +93,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 <div class="toast" id="toast"></div>
 <script>
 {
-const ARTIFACT_URL = "https://lkcrla1-gif.github.io/manito/";
+const ARTIFACT_URL = "https://claude.ai/artifact/YVDdrLNha3ZATYdMwoPYCA";
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -128,12 +133,21 @@ function draw(names,fam){
 
 /* ---- organizer ---- */
 function setup(){
-  const d=store.get('manito:form2')||{t:'한소망교회 12052 목장 마니또',m:'12월 24일 성탄 예배 때 공개해요! 그때까지 몰래 기도하고 작은 친절을 베풀어 주세요.',n:'김은혜\n박소망\n이믿음 / 이사랑\n최기쁨\n정평안\n한온유\n윤충성'};
+  const d=store.get('manito:form2')||{t:'한소망교회 12052 목장 마니또',day:'12월 24일 성탄 예배',bud:'1만원 이내',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!',n:'김은혜\n박소망\n이믿음 / 이사랑\n최기쁨\n정평안\n한온유\n윤충성'};
   $('#app').innerHTML=`
+  <section class="card">
+    <details><summary>마니또 방식 한눈에 보기</summary>
+    <ol class="rules">
+      <li><b>뽑기</b><br>각자 링크에서 내 이름을 누르면, 제비뽑기처럼 내가 몰래 챙겨 줄 사람(나의 마니또)이 나와요.</li>
+      <li><b>비밀 활동</b><br>공개일까지 정체를 숨기고 기도, 쪽지, 작은 선물로 마니또를 챙겨요. 나를 챙겨 주는 사람은 나의 수호천사예요.</li>
+      <li><b>공개</b><br>공개일에 수호천사를 맞혀 보고 정체를 밝혀요. 한 사람이 밝히면 그 마니또가 이어서 밝히는 식으로 모두가 한 바퀴로 이어져서 릴레이로 공개할 수 있어요.</li>
+    </ol></details>
+  </section>
   <section class="card">
     <h2>1. 모임 정보와 참가자</h2>
     <label for="t">모임 이름</label><input id="t" maxlength="40">
-    <label for="m">안내 문구 (확인 화면에 보여요)</label><input id="m" maxlength="120">
+    <div class="two"><div><label for="day">공개일</label><input id="day" maxlength="30" placeholder="예: 12월 24일 성탄 예배"></div><div><label for="bud">선물 금액</label><input id="bud" maxlength="30" placeholder="예: 1만원 이내"></div></div>
+    <label for="m">한마디 (선택)</label><input id="m" maxlength="120">
     <label for="n">참가자 이름 (한 줄에 한 명)</label>
     <textarea id="n" spellcheck="false"></textarea>
     <p class="muted">아래 이름은 예시예요. 지우고 입력하세요. 부부나 가족처럼 서로 걸리면 안 되는 사람은 <b>한 줄에 / 로 묶어</b> 주세요. 예: 이믿음 / 이사랑</p>
@@ -141,12 +155,12 @@ function setup(){
     <button class="btn" id="go">마니또 추첨하기</button>
   </section>
   <div id="out"></div>`;
-  $('#t').value=d.t;$('#m').value=d.m;$('#n').value=d.n;
+  $('#t').value=d.t;$('#m').value=d.m;$('#day').value=d.day||'';$('#bud').value=d.bud||'';$('#n').value=d.n;
   $('#go').onclick=make;
 }
 function make(){
-  const t=$('#t').value.trim()||'마니또',m=$('#m').value.trim(),raw=$('#n').value;
-  store.set('manito:form2',{t,m,n:raw});
+  const t=$('#t').value.trim()||'마니또',m=$('#m').value.trim(),day=$('#day').value.trim(),bud=$('#bud').value.trim(),raw=$('#n').value;
+  store.set('manito:form2',{t,m,day,bud,n:raw});
   const names=[],fam=[];let fid=0;
   raw.split('\n').forEach(line=>{const ps=line.split(/[\/,]/).map(s=>s.trim()).filter(Boolean);const f=ps.length>1?fid++:null;ps.forEach(p=>{names.push(p);fam.push(f)})});
   const err=$('#err');err.textContent='';
@@ -156,10 +170,10 @@ function make(){
   const a=draw(names,fam);
   if(!a)return err.textContent='가족 묶음 조건으로는 추첨할 수 없어요. 묶음을 줄이거나 인원을 늘려 주세요.';
   const base=baseUrl();
-  const g=encode({v:'g',t,m,n:names,a});
+  const g=encode({v:'g',t,m,day,bud,n:names,a});
   const groupLink=base+'#g'+g;
-  const per=names.map((nm,i)=>({nm,link:base+'#p'+encode({v:'p',t,m,g:nm,r:names[a[i]]})}));
-  const msg=`🎁 ${t}\n아래 링크를 눌러서 '내 이름'을 선택하면 나의 마니또가 공개돼요!\n(다른 사람 이름은 누르지 말아 주세요 🤫)\n\n${groupLink}`;
+  const per=names.map((nm,i)=>({nm,link:base+'#p'+encode({v:'p',t,m,day,bud,g:nm,r:names[a[i]]})}));
+  const msg=`🎁 ${t}\n링크를 눌러 '내 이름'을 고르면 내가 몰래 챙겨 줄 마니또가 나와요!${day?`\n📅 공개일: ${day}`:''}${bud?`\n🎁 선물: ${bud}`:''}\n(다른 사람 이름은 누르지 말아 주세요 🤫)\n\n${groupLink}`;
   $('#out').innerHTML=`
   <section class="card">
     <h2>2. 단톡방에 공유하기</h2>
@@ -207,7 +221,7 @@ $('#sheet').onclick=e=>{if(e.target.id==='sheet')hideSheet()};
 
 /* ---- participant views ---- */
 function header(t){$('#ttl').textContent=t;$('#sub').textContent='나만 아는 비밀 친구를 확인하세요'}
-function envelope(giver,receiver,m){
+function envelope(giver,receiver,m,d){d=d||{};
   $('#app').innerHTML=`<div class="stage">
     <p class="hint" id="hint">봉투를 눌러 열어 보세요</p>
     <button class="env" id="env" aria-label="봉투 열기">
@@ -219,11 +233,19 @@ function envelope(giver,receiver,m){
     <div class="after" id="after">
       <p id="am"></p>
       <p class="muted">잊어버리지 않게 화면을 캡처해 두세요. 이 링크는 다른 사람에게 보여 주지 마세요.</p>
+      <h2 style="font-size:22px;margin-top:22px;text-align:left">마니또 규칙</h2>
+      <ol class="rules" id="rules"></ol>
     </div></div>`;
   $('#to').textContent=giver+'님께';
   $('#lk').textContent=giver+'님의 마니또는';
   $('#lw').textContent=receiver+'님';
-  $('#am').textContent=m||'정해진 날까지 몰래 기도하고 작은 친절을 베풀어 주세요.';
+  $('#am').textContent=m||'';
+  const rs=[['비밀 지키기',`${receiver}님이 내 마니또라는 건 공개일까지 아무에게도 말하지 않아요. 들키지 않는 것도 실력!`],
+    ['몰래 챙겨 주기','매일 이름을 불러 기도하고, 응원 쪽지·간식·칭찬처럼 작은 친절을 이름 없이 전해요.'],
+    ['선물 준비',d.bud?`공개일에 줄 선물은 ${d.bud}로 준비해요.`:'공개일에 줄 작은 선물을 준비해요. 금액은 목장에서 정한 대로!'],
+    ['공개하는 날',(d.day?`${d.day}에 `:'공개일에 ')+'"나의 수호천사는 누구일까?" 서로 맞혀 본 뒤, 한 사람씩 정체를 밝히고 선물을 전해요.']];
+  $('#rules').innerHTML=rs.map(([h,b])=>`<li><b>${esc(h)}</b><br>${esc(b)}</li>`).join('');
+  if(d.day)$('#hint').textContent='봉투를 눌러 열어 보세요 · 공개일 '+d.day;
   $('#env').onclick=()=>{$('#env').classList.add('open');$('#after').classList.add('on');$('#hint').textContent=`${giver}님의 마니또가 정해졌어요`};
 }
 function groupView(d,code){
@@ -232,7 +254,7 @@ function groupView(d,code){
   const pick=i=>{
     showSheet(`<h2>${esc(d.n[i])}님 맞으세요?</h2><p class="muted">본인 이름이 아니면 다른 사람의 비밀을 보게 돼요.</p><div class="row" style="margin-top:14px"><button class="btn" id="yes" style="flex:1">네, 제 이름이에요</button><button class="ghost" id="no">아니에요</button></div>`);
     $('#no').onclick=hideSheet;
-    $('#yes').onclick=()=>{hideSheet();if(!seen.includes(i)){seen.push(i);store.set(key,seen)}envelope(d.n[i],d.n[d.a[i]],d.m)};
+    $('#yes').onclick=()=>{hideSheet();if(!seen.includes(i)){seen.push(i);store.set(key,seen)}envelope(d.n[i],d.n[d.a[i]],d.m,d)};
   };
   const list=()=>{
     $('#app').innerHTML=`<section class="card"><h2>내 이름을 눌러 주세요</h2><p class="muted">총 ${d.n.length}명 참여 · 한 번 확인한 결과는 바뀌지 않아요</p><div class="names">${d.n.map((x,i)=>`<button data-i="${i}" class="${seen.includes(i)?'done':''}">${esc(x)}</button>`).join('')}</div></section>`;
@@ -241,7 +263,7 @@ function groupView(d,code){
   if(seen.length){
     $('#app').innerHTML=`<section class="card"><h2>이 휴대폰에서 이미 확인했어요</h2><p class="muted">확인한 이름: <b id="sn"></b></p><div class="row" style="margin-top:12px"><button class="btn" id="again" style="flex:1">내 마니또 다시 보기</button></div><p class="muted" style="margin-top:14px">가족이 이 휴대폰으로 함께 확인해야 하나요? <button class="ghost sm" id="other">다른 이름 선택</button></p></section>`;
     $('#sn').textContent=seen.map(i=>d.n[i]).join(', ');
-    $('#again').onclick=()=>{const i=seen[seen.length-1];envelope(d.n[i],d.n[d.a[i]],d.m)};
+    $('#again').onclick=()=>{const i=seen[seen.length-1];envelope(d.n[i],d.n[d.a[i]],d.m,d)};
     $('#other').onclick=list;
   } else list();
 }
@@ -251,7 +273,7 @@ function route(){
   try{
     const d=decode(h.slice(1));
     if(h[0]==='g'&&d.v==='g')return groupView(d,h.slice(1));
-    if(h[0]==='p'&&d.v==='p'){header(d.t);return envelope(d.g,d.r,d.m)}
+    if(h[0]==='p'&&d.v==='p'){header(d.t);return envelope(d.g,d.r,d.m,d)}
     throw 0;
   }catch(e){
     $('#app').innerHTML=`<section class="card"><h2>링크가 올바르지 않아요</h2><p class="muted">카카오톡에서 링크가 잘렸을 수 있어요. 진행자에게 링크를 다시 받아 주세요.</p></section>`;
