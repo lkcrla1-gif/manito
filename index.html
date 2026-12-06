@@ -134,16 +134,27 @@ const toast = t => {const el=$('#toast');el.textContent=t;el.classList.add('on')
 /* ---- encoding: JSON -> bytes -> XOR keystream -> base62 (letters+digits only) ---- */
 const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 function ks(k0,k1,n){const o=new Uint8Array(n);let s=(k0<<8|k1)^0x5bd1;for(let i=0;i<n;i++){s=(s*1103515245+12345)&0x7fffffff;o[i]=(s>>16)&255}return o}
+/* v2 compact format: fields joined by \x1f, default texts stored as one byte, assignment as one char per person */
+const DEF={t:'한소망교회 목장 마니또',day:'12월 24일 성탄 예배',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!'};
+const US='\x1f',RS='\x1e',DF='\x02';
+const dz=(k,v)=>v===DEF[k]?DF:(v||''),uz=(k,v)=>v===DF?DEF[k]:v;
 function encode(obj){
-  const b=new TextEncoder().encode(JSON.stringify(obj)),k=crypto.getRandomValues(new Uint8Array(2)),m=ks(k[0],k[1],b.length);
-  const all=[1,k[0],k[1],...b.map((x,i)=>x^m[i])];let x=0n;for(const v of all)x=x*256n+BigInt(v);
+  const f=[dz('t',obj.t),dz('m',obj.m),dz('day',obj.day)];
+  if(obj.v==='g')f.push(obj.n.join(RS),obj.a.map(i=>String.fromCharCode(33+i)).join(''));else f.push(obj.g,obj.r);
+  const b=new TextEncoder().encode(f.join(US)),k=crypto.getRandomValues(new Uint8Array(2)),m=ks(k[0],k[1],b.length);
+  const all=[obj.v==='g'?2:3,k[0],k[1],...b.map((x,i)=>x^m[i])];let x=0n;for(const v of all)x=x*256n+BigInt(v);
   let s='';while(x>0n){s=B62[Number(x%62n)]+s;x/=62n}return s;
 }
 function decode(s){
   let x=0n;for(const c of s){const i=B62.indexOf(c);if(i<0)throw 0;x=x*62n+BigInt(i)}
   const a=[];while(x>0n){a.unshift(Number(x%256n));x/=256n}
-  if(a[0]!==1)throw 0;const m=ks(a[1],a[2],a.length-3);
-  return JSON.parse(new TextDecoder().decode(new Uint8Array(a.slice(3).map((v,i)=>v^m[i]))));
+  const ver=a[0];if(ver<1||ver>3)throw 0;const m=ks(a[1],a[2],a.length-3);
+  const txt=new TextDecoder().decode(new Uint8Array(a.slice(3).map((v,i)=>v^m[i])));
+  if(ver===1)return JSON.parse(txt);
+  const f=txt.split(US),o={t:uz('t',f[0]),m:uz('m',f[1]),day:uz('day',f[2])};
+  if(ver===2){o.v='g';o.n=f[3].split(RS);o.a=[...f[4]].map(c=>c.charCodeAt(0)-33);if(o.a.length!==o.n.length)throw 0}
+  else{o.v='p';o.g=f[3];o.r=f[4]}
+  return o;
 }
 function baseUrl(){
   const saved=store.get('manito:base');if(saved)return saved;
@@ -223,7 +234,8 @@ function make(){
   const err=$('#err');err.textContent='';
   const nk=names.map(x=>x.replace(/\s+/g,'').replace(/님$/,''));
   const dup=names.find((x,i)=>nk.indexOf(nk[i])!==i);
-  if(names.length<3)return err.textContent='3명 이상 입력해 주세요.';
+  if(names.length<4)return err.textContent='4명 이상 입력해 주세요. 3명 이하면 내 마니또만 보고도 내 수호천사가 누군지 알 수 있어서 비밀이 지켜지지 않아요.';
+  if(names.length>90)return err.textContent='한 번에 90명까지 추첨할 수 있어요.';
   if(dup)return err.textContent=`같은 이름이 두 번 있어요: ${dup} (예: ${dup}A, ${dup}B 처럼 구분해 주세요)`;
   const a=draw(names,fam);
   if(!a)return err.textContent='가족 묶음 조건으로는 추첨할 수 없어요. 묶음을 줄이거나 인원을 늘려 주세요.';
@@ -231,12 +243,14 @@ function make(){
   const g=encode({v:'g',t,m,day,n:names,a});
   const groupLink=base+'#g'+g;
   const per=names.map((nm,i)=>({nm,link:base+'#p'+encode({v:'p',t,m,day,g:nm,r:names[a[i]]})}));
-  const msg=`🎁 ${t}\n링크를 눌러 '내 이름'을 입력하면 내가 몰래 챙겨 줄 마니또가 나와요!${day?`\n📅 공개일: ${day}`:''}\n(다른 사람 이름은 입력하지 말아 주세요 🤫)\n\n${groupLink}`;
+  const mk=l=>`🎁 ${t}\n링크를 눌러 '내 이름'을 입력하면 내가 몰래 챙겨 줄 마니또가 나와요!${day?`\n📅 공개일: ${day}`:''}\n(다른 사람 이름은 입력하지 말아 주세요 🤫)\n\n${l}`;
+  let msg=mk(groupLink);
   $('#out').innerHTML=`
   <section class="card">
     <h2>2. 단톡방에 공유하기</h2>
     <p class="muted">추첨이 끝났어요. 결과는 이 화면에 나오지 않으니 진행자도 함께 참여할 수 있어요. 아래 문구를 복사해 카카오톡 단톡방에 붙여 넣으세요.</p>
     ${base?'':'<p class="err">링크 주소가 비어 있어요. 아래 "링크 주소 설정"에 이 페이지 주소를 넣고 다시 추첨해 주세요.</p>'}
+    <p class="muted" id="shortSt" aria-live="polite"></p>
     <div class="msgbox" id="msg"></div>
     <button class="btn" id="cpMsg">문구 복사하기</button>
   </section>
@@ -259,12 +273,31 @@ function make(){
     </details>
   </section>`;
   $('#msg').textContent=msg;
+  const run=++make.run;
+  if(/^https:/.test(groupLink)){
+    $('#shortSt').textContent='링크를 짧게 줄이는 중이에요…';
+    shorten(groupLink).then(sl=>{if(run!==make.run)return;msg=mk(sl);$('#msg').textContent=msg;$('#shortSt').textContent='짧은 링크로 바꿨어요. 눌렀을 때 같은 추첨으로 연결돼요.'})
+      .catch(()=>{if(run!==make.run)return;$('#shortSt').textContent='짧은 링크를 만들지 못해서 긴 링크를 그대로 넣었어요. 긴 링크도 똑같이 잘 열려요.'});
+  }
   $('#base').value=base;
   $('#cpMsg').onclick=()=>copy(msg,'단톡방 문구를 복사했어요');
   document.querySelectorAll('.plist button').forEach(b=>b.onclick=()=>{const p=per[b.dataset.i];copy(`🎁 ${t}\n${p.nm}님만 보는 마니또 링크예요 🤫\n${p.link}`,`${p.nm}님 링크를 복사했어요`)});
   $('#reveal').onclick=()=>{$('#resv').innerHTML=`<table class="res">${names.map((nm,i)=>`<tr><td>${esc(nm)}</td><td>→</td><td><b>${esc(names[a[i]])}</b></td></tr>`).join('')}</table>`};
   $('#saveBase').onclick=()=>{const v=$('#base').value.trim().split('#')[0];store.set('manito:base',v||null);make();toast('주소를 저장했어요')};
   $('#out').scrollIntoView({behavior:'smooth'});
+}
+make.run=0;
+/* is.gd JSONP shortener; rejects on any failure so the long link stays */
+function shorten(url){
+  return new Promise((ok,no)=>{
+    const cb='isgd'+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement('script');
+    const done=()=>{clearTimeout(tm);delete window[cb];sc.remove()};
+    const tm=setTimeout(()=>{done();no()},7000);
+    window[cb]=r=>{done();(r&&typeof r.shorturl==='string'&&/^https:\/\/is\.gd\/[A-Za-z0-9_]+$/.test(r.shorturl))?ok(r.shorturl):no()};
+    sc.onerror=()=>{done();no()};
+    sc.src='https://is.gd/create.php?format=json&callback='+cb+'&url='+encodeURIComponent(url);
+    document.head.appendChild(sc);
+  });
 }
 async function copy(text,ok){
   try{await navigator.clipboard.writeText(text);toast(ok)}
