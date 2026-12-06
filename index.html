@@ -162,7 +162,7 @@ function draw(names,fam){
 
 /* ---- organizer ---- */
 function setup(){
-  const d=store.get('manito:form3')||{t:'한소망교회 목장 마니또',day:'12월 24일 성탄 예배',bud:'1만원 이내',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!'};
+  const d=store.get('manito:form3')||{t:'한소망교회 목장 마니또',day:'12월 24일 성탄 예배',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!'};
   rows=Array.isArray(d.rows)&&d.rows.length?d.rows:[{n:'',f:false},{n:'',f:false},{n:'',f:false},{n:'',f:false}];
   $('#app').innerHTML=`
   <section class="card">
@@ -176,7 +176,7 @@ function setup(){
   <section class="card">
     <h2>1. 모임 정보와 참가자</h2>
     <label for="t">모임 이름</label><input id="t" maxlength="40">
-    <div class="two"><div><label for="day">공개일</label><input id="day" maxlength="30" placeholder="예: 12월 24일 성탄 예배"></div><div><label for="bud">선물 금액</label><input id="bud" maxlength="30" placeholder="예: 1만원 이내"></div></div>
+    <label for="day">공개일</label><input id="day" maxlength="30" placeholder="예: 12월 24일 성탄 예배">
     <label for="m">한마디 (선택)</label><input id="m" maxlength="120">
     <label>참가자 이름 <span class="cnt" id="cnt"></span></label>
     <div id="plist"></div>
@@ -186,14 +186,14 @@ function setup(){
     <button class="btn" id="go">마니또 추첨하기</button>
   </section>
   <div id="out"></div>`;
-  $('#t').value=d.t;$('#m').value=d.m;$('#day').value=d.day||'';$('#bud').value=d.bud||'';
+  $('#t').value=d.t;$('#m').value=d.m;$('#day').value=d.day||'';
   renderRows();
   $('#addp').onclick=()=>{rows.push({n:'',f:false});renderRows();saveForm();focusRow(rows.length-1)};
-  ['t','m','day','bud'].forEach(id=>$('#'+id).addEventListener('input',saveForm));
+  ['t','m','day'].forEach(id=>$('#'+id).addEventListener('input',saveForm));
   $('#go').onclick=make;
 }
 let rows=[];
-function formVals(){return{t:$('#t').value.trim()||'마니또',m:$('#m').value.trim(),day:$('#day').value.trim(),bud:$('#bud').value.trim(),rows}}
+function formVals(){return{t:$('#t').value.trim()||'마니또',m:$('#m').value.trim(),day:$('#day').value.trim(),rows}}
 function saveForm(){store.set('manito:form3',formVals())}
 function focusRow(i){const el=document.querySelectorAll('#plist .pn')[i];if(el)el.focus()}
 function renderRows(){
@@ -214,7 +214,7 @@ function renderRows(){
   });
 }
 function make(){
-  const {t,m,day,bud}=formVals();saveForm();
+  const {t,m,day}=formVals();saveForm();
   const names=[],fam=[];let fid=-1;
   rows.forEach((r,i)=>{const nm=r.n.trim().replace(/\s+/g,' ');if(!(i>0&&r.f))fid++;if(nm){names.push(nm);fam.push(fid)}});
   const err=$('#err');err.textContent='';
@@ -225,10 +225,10 @@ function make(){
   const a=draw(names,fam);
   if(!a)return err.textContent='가족 묶음 조건으로는 추첨할 수 없어요. 묶음을 줄이거나 인원을 늘려 주세요.';
   const base=baseUrl();
-  const g=encode({v:'g',t,m,day,bud,n:names,a});
+  const g=encode({v:'g',t,m,day,n:names,a});
   const groupLink=base+'#g'+g;
-  const per=names.map((nm,i)=>({nm,link:base+'#p'+encode({v:'p',t,m,day,bud,g:nm,r:names[a[i]]})}));
-  const msg=`🎁 ${t}\n링크를 눌러 '내 이름'을 입력하면 내가 몰래 챙겨 줄 마니또가 나와요!${day?`\n📅 공개일: ${day}`:''}${bud?`\n🎁 선물: ${bud}`:''}\n(다른 사람 이름은 입력하지 말아 주세요 🤫)\n\n${groupLink}`;
+  const per=names.map((nm,i)=>({nm,link:base+'#p'+encode({v:'p',t,m,day,g:nm,r:names[a[i]]})}));
+  const msg=`🎁 ${t}\n링크를 눌러 '내 이름'을 입력하면 내가 몰래 챙겨 줄 마니또가 나와요!${day?`\n📅 공개일: ${day}`:''}\n(다른 사람 이름은 입력하지 말아 주세요 🤫)\n\n${groupLink}`;
   $('#out').innerHTML=`
   <section class="card">
     <h2>2. 단톡방에 공유하기</h2>
@@ -297,7 +297,7 @@ function envelope(giver,receiver,m,d){d=d||{};
   $('#am').textContent=m||'';
   const rs=[['비밀 지키기',`${receiver}님이 내 마니또라는 건 공개일까지 아무에게도 말하지 않아요. 들키지 않는 것도 실력!`],
     ['몰래 챙겨 주기','매일 이름을 불러 기도하고, 응원 쪽지·간식·칭찬처럼 작은 친절을 이름 없이 전해요.'],
-    ['선물 준비',d.bud?`공개일에 줄 선물은 ${d.bud}로 준비해요.`:'공개일에 줄 작은 선물을 준비해요. 금액은 목장에서 정한 대로!'],
+    ['선물 준비','공개일에 마니또에게 전할 작은 선물을 마음을 담아 준비해요.'],
     ['공개하는 날',(d.day?`${d.day}에 `:'공개일에 ')+'"나의 수호천사는 누구일까?" 서로 맞혀 본 뒤, 한 사람씩 정체를 밝히고 선물을 전해요.']];
   $('#rules').innerHTML=rs.map(([h,b])=>`<li><b>${esc(h)}</b><br>${esc(b)}</li>`).join('');
   if(d.day)$('#hint').textContent='봉투를 눌러 열어 보세요 · 공개일 '+d.day;
