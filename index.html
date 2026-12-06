@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="메리 크리스마스! 링크를 눌러 내 이름을 입력하면 나의 마니또가 공개돼요">
-<meta property="og:title" content="한소망교회 12052 목장 마니또">
+<meta property="og:title" content="한소망교회 목장 마니또">
 <meta property="og:description" content="메리 크리스마스! 링크를 눌러 내 이름을 입력하면 나의 마니또가 공개돼요 🎄">
 <meta property="og:image" content="https://lkcrla1-gif.github.io/manito/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
-<title>한소망교회 12052 목장 마니또</title>
+<title>한소망교회 목장 마니또</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 <body>
 <header class="hero"><canvas id="snow" aria-hidden="true"></canvas>
 <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6 5.6 21.1 7 14l-5.3-5 7.2-.9z" fill="#ffd36b"/></svg>
-<h1 id="ttl">한소망교회 12052 목장 마니또</h1><p id="sub">이름만 넣으면 추첨 링크가 만들어져요.<br>단톡방에 올리면 각자 눌러서 마니또를 확인해요.</p>
+<h1 id="ttl">한소망교회 목장 마니또</h1><p id="sub">이름만 넣으면 추첨 링크가 만들어져요.<br>단톡방에 올리면 각자 눌러서 마니또를 확인해요.</p>
 <div class="forest" aria-hidden="true"></div>
 <svg class="ground" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q100 -8 200 4T400 2V24H0Z"/></svg>
 <svg class="lights" id="lights" aria-hidden="true"></svg>
@@ -162,7 +162,7 @@ function draw(names,fam){
 
 /* ---- organizer ---- */
 function setup(){
-  const d=store.get('manito:form3')||{t:'한소망교회 12052 목장 마니또',day:'12월 24일 성탄 예배',bud:'1만원 이내',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!'};
+  const d=store.get('manito:form3')||{t:'한소망교회 목장 마니또',day:'12월 24일 성탄 예배',bud:'1만원 이내',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!'};
   rows=Array.isArray(d.rows)&&d.rows.length?d.rows:[{n:'',f:false},{n:'',f:false},{n:'',f:false},{n:'',f:false}];
   $('#app').innerHTML=`
   <section class="card">
@@ -327,7 +327,7 @@ function groupView(d,code){
 }
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
-  if(!h){$('#ttl').textContent='한소망교회 12052 목장 마니또';return setup()}
+  if(!h){$('#ttl').textContent='한소망교회 목장 마니또';return setup()}
   try{
     const d=decode(h.slice(1));
     if(h[0]==='g'&&d.v==='g')return groupView(d,h.slice(1));
