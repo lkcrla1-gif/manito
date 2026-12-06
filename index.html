@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="링크를 눌러 내 이름을 고르면 나의 마니또가 공개돼요">
+<meta name="description" content="메리 크리스마스! 링크를 눌러 내 이름을 입력하면 나의 마니또가 공개돼요">
 <meta property="og:title" content="한소망교회 12052 목장 마니또">
-<meta property="og:description" content="링크를 눌러 내 이름을 고르면 나의 마니또가 공개돼요 🤫">
+<meta property="og:description" content="메리 크리스마스! 링크를 눌러 내 이름을 입력하면 나의 마니또가 공개돼요 🎄">
 <meta property="og:image" content="https://lkcrla1-gif.github.io/manito/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
@@ -13,37 +13,48 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 따뜻하고 다정한 교회 모임, 성탄 시즌의 설렘
-   IDEA: 봉랍으로 봉인된 편지봉투 — 누르면 열리고 마니또 이름이 적힌 카드가 올라온다
-   PICTURE: 화면 중앙의 큰 봉투와 십자 봉랍
-   COLOUR and TYPE: 와인 레드 바탕 + 크라프트 봉투 + 금색 봉랍 / Jua 제목, Gowun Dodum 본문
+/* VOICE: 성탄을 기다리는 목장의 설렘, 따뜻하고 다정하게
+   IDEA: 크리스마스 카드 봉투 — 눈 내리는 소나무 숲 아래, 금색 봉랍을 누르면 카드가 올라온다
+   PICTURE: 눈 내리는 밤 숲 + 반짝이는 전구 줄, 빨간 카드 봉투와 호랑가시나무
+   COLOUR and TYPE: 상록 초록 밤하늘 + 크리스마스 레드 + 금색 / Jua 제목, Gowun Dodum 본문
    LAYOUT: 한 열, 휴대폰 우선(카톡 인앱 브라우저), 최대 640px */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170a0e);--ink:light-dark(#2a1418,#f6ebe6);--soft:light-dark(#7a5a60,#c9aeb3);
---wine:#6b1426;--wine2:#4a0d1a;--gold:#e5b443;--line:light-dark(#ecdfe1,#3a2229);--card:light-dark(#fff,#22121a);--kraft:#e9d6b4;--kraft2:#d8bf93}
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ee,#08140f);--ink:light-dark(#1d2a22,#f2f0e8);--soft:light-dark(#5f6e64,#a9bcae);
+--wine:#b8162f;--wine2:#8c0f22;--pine:#0e3b2b;--pine2:#06261b;--gold:#e8b83e;--line:light-dark(#e3ded3,#1f3a2d);--card:light-dark(#fff,#0f2219);--kraft:#c8233a;--kraft2:#9e1529}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.disp{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
-.hero{background:radial-gradient(120% 90% at 50% 0,#8a1d33,var(--wine) 55%,var(--wine2));color:#fff6ea;padding:40px max(5vw,18px) 34px;text-align:center}
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 100% at 50% 0,#17543d,var(--pine) 50%,var(--pine2));color:#fffaf0;padding:34px max(5vw,18px) 112px;text-align:center;isolation:isolate}
+.hero>*{position:relative;z-index:2}
+.hero #snow{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero .forest{position:absolute;left:0;right:0;bottom:14px;height:120px;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120'%3E%3Cdefs%3E%3Cpath id='t' d='M0 0L-16 26h8L-22 50h9L-28 78h56L13 50h9L8 26h8Z'/%3E%3Cpath id='c' d='M0 0L-6 10h12ZM-10 26h20l-3 5h-14ZM-15 50h30l-3 5h-24Z'/%3E%3C/defs%3E%3Cg fill='%231e6a4a'%3E%3Cuse href='%23t' x='20' y='44'/%3E%3Cuse href='%23t' x='78' y='30'/%3E%3Cuse href='%23t' x='140' y='50'/%3E%3Cuse href='%23t' x='262' y='48'/%3E%3Cuse href='%23t' x='322' y='32'/%3E%3Cuse href='%23t' x='382' y='46'/%3E%3C/g%3E%3Cg fill='%23e9f3ee' opacity='.85'%3E%3Cuse href='%23c' x='20' y='44'/%3E%3Cuse href='%23c' x='78' y='30'/%3E%3Cuse href='%23c' x='140' y='50'/%3E%3Cuse href='%23c' x='262' y='48'/%3E%3Cuse href='%23c' x='322' y='32'/%3E%3Cuse href='%23c' x='382' y='46'/%3E%3C/g%3E%3Cg fill='%23134a33'%3E%3Cuse href='%23t' x='50' y='58'/%3E%3Cuse href='%23t' x='110' y='62'/%3E%3Cuse href='%23t' x='200' y='40'/%3E%3Cuse href='%23t' x='292' y='60'/%3E%3Cuse href='%23t' x='352' y='62'/%3E%3C/g%3E%3Cg fill='%23e9f3ee' opacity='.7'%3E%3Cuse href='%23c' x='50' y='58'/%3E%3Cuse href='%23c' x='110' y='62'/%3E%3Cuse href='%23c' x='200' y='40'/%3E%3Cuse href='%23c' x='292' y='60'/%3E%3Cuse href='%23c' x='352' y='62'/%3E%3C/g%3E%3C/svg%3E") repeat-x center bottom/400px 120px}
+.hero .ground{position:absolute;left:0;right:0;bottom:0;width:100%;height:24px;z-index:1}.hero .ground path{fill:var(--bg)}
+.hero .star{display:block;width:44px;height:44px;margin:0 auto 8px;filter:drop-shadow(0 0 10px #ffd86b)}
+.lights{position:absolute;left:0;right:0;bottom:6px;width:100%;height:34px;z-index:3}
+.lights circle{animation:tw 2.4s ease-in-out infinite}
+.lights circle:nth-child(3n){animation-delay:.8s}.lights circle:nth-child(3n+1){animation-delay:1.6s}
+@keyframes tw{50%{opacity:.35}}
 .hero h1{font-size:clamp(32px,8vw,46px)}
-.hero p{margin:10px auto 0;max-width:30em;color:#f1d9c8}
+.hero p{margin:10px auto 0;max-width:30em;color:#d9eadf}
+.hero h1{text-shadow:0 2px 0 #0004}
 .wrap{max-width:640px;margin:0 auto;padding:24px max(4vw,16px) 56px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
 .card h2{font-size:22px;margin-bottom:6px}
 .muted{color:var(--soft);font-size:14px}
 label{display:block;font-weight:700;margin:14px 0 6px}
-input,textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:light-dark(#fbf8f8,#1b0d13);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input,textarea{width:100%;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:light-dark(#fcfbf8,#0b1a13);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 textarea{min-height:190px;resize:vertical}
 input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px}
 .btn{background:var(--wine);color:#fff;font-family:Jua,sans-serif;font-size:19px;width:100%}
-.btn:hover{background:#821a2f}
+.btn:hover{background:#9e1529}
+.btn{box-shadow:0 4px 0 #7a0c1d}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #7a0c1d}
 .ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .sm{min-height:40px;padding:6px 12px;font-size:14px;border-radius:10px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>input{flex:1 1 200px}
 .err{color:#d23b4a;font-weight:700;margin-top:10px;min-height:1em}
-.msgbox{white-space:pre-wrap;background:light-dark(#faf3f4,#1b0d13);border-radius:12px;padding:12px 14px;font-size:14px;overflow-wrap:anywhere;margin:10px 0}
+.msgbox{white-space:pre-wrap;background:light-dark(#f3efe6,#0b1a13);border-radius:12px;padding:12px 14px;font-size:14px;overflow-wrap:anywhere;margin:10px 0}
 .plist{list-style:none;padding:0;margin:10px 0 0}
 .plist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .plist b{flex:1}
@@ -61,18 +72,19 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 /* envelope */
 .stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px}
 .env{position:relative;width:min(88vw,360px);aspect-ratio:3/2;margin:124px auto 18px;cursor:pointer;perspective:900px;background:none;padding:0;border-radius:6px}
-.env .back{position:absolute;inset:0;z-index:0;background:var(--kraft2);border-radius:6px}
+.env .back{position:absolute;inset:0;z-index:0;background:#7d0f20;border-radius:6px}
 .env .letter{position:absolute;left:6%;right:6%;top:8%;bottom:6%;background:#fffdf8;color:#2a1418;border-radius:6px;padding:12% 8% 8%;transition:transform .9s cubic-bezier(.2,.8,.2,1) .35s;box-shadow:0 2px 8px #0002;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:center}
-.env .front{position:absolute;inset:0;background:linear-gradient(160deg,var(--kraft),#dfc79e);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:6px;z-index:3;box-shadow:0 18px 30px -12px #0006}
-.env .flap{position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(180deg,#f0e0c2,var(--kraft2));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s ease;z-index:6}
-.env .seal{position:absolute;left:50%;top:60%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d27a,var(--gold) 45%,#a87a1c);box-shadow:0 3px 6px #0005,inset 0 -3px 6px #0003;z-index:4;transition:opacity .3s}
+.env .front{position:absolute;inset:0;background:linear-gradient(160deg,#c3243b,#94122a);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:6px;z-index:3;box-shadow:0 18px 30px -12px #0006}
+.env .flap{position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(180deg,#ef5d70,#cf2c43);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s ease;z-index:6}
+.env .seal{position:absolute;left:50%;top:58%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f5d27a,var(--gold) 45%,#a87a1c);box-shadow:0 3px 6px #0005,inset 0 -3px 6px #0003;z-index:7;transition:opacity .3s}
 .env .seal::before,.env .seal::after{content:"";position:absolute;background:#8a5e10;border-radius:2px;left:50%;top:50%}
 .env .seal::before{width:6px;height:34px;transform:translate(-50%,-55%)}
 .env .seal::after{width:24px;height:6px;transform:translate(-50%,-160%)}
-.env .to{position:absolute;left:0;right:0;bottom:12%;font-family:Jua,sans-serif;font-size:20px;color:#5a3a1a;z-index:5}
+.env .to{position:absolute;left:0;right:0;bottom:7%;font-family:Jua,sans-serif;font-size:19px;color:#fff3df;z-index:5;text-shadow:0 1px 0 #0003}
 .env.open .flap{transform:rotateX(180deg);z-index:1}
 .env.open .seal{opacity:0}
 .env.open .letter{transform:translateY(-62%)}
+.letter .holly{position:absolute;top:6px;right:8px;width:46px;height:34px}
 .letter .k{font-size:14px;color:#7a5a60}
 .letter .who{font-family:Jua,sans-serif;font-size:clamp(30px,9vw,40px);color:var(--wine);margin-top:4px}
 .hint{font-size:15px;color:var(--soft)}
@@ -98,7 +110,13 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 </style>
 </head>
 <body>
-<header class="hero"><h1 id="ttl">한소망교회 12052 목장 마니또</h1><p id="sub">이름만 넣으면 추첨 링크가 만들어져요.<br>단톡방에 올리면 각자 눌러서 마니또를 확인해요.</p></header>
+<header class="hero"><canvas id="snow" aria-hidden="true"></canvas>
+<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6 5.6 21.1 7 14l-5.3-5 7.2-.9z" fill="#ffd36b"/></svg>
+<h1 id="ttl">한소망교회 12052 목장 마니또</h1><p id="sub">이름만 넣으면 추첨 링크가 만들어져요.<br>단톡방에 올리면 각자 눌러서 마니또를 확인해요.</p>
+<div class="forest" aria-hidden="true"></div>
+<svg class="ground" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8Q100 -8 200 4T400 2V24H0Z"/></svg>
+<svg class="lights" id="lights" aria-hidden="true"></svg>
+</header>
 <main class="wrap" id="app"></main>
 <div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
 <div class="toast" id="toast"></div>
@@ -257,13 +275,13 @@ function hideSheet(){$('#sheet').classList.remove('on')}
 $('#sheet').onclick=e=>{if(e.target.id==='sheet')hideSheet()};
 
 /* ---- participant views ---- */
-function header(t){$('#ttl').textContent=t;$('#sub').textContent='나만 아는 비밀 친구를 확인하세요'}
+function header(t){$('#ttl').textContent=t;$('#sub').textContent='메리 크리스마스! 나만 아는 비밀 친구를 확인하세요'}
 function envelope(giver,receiver,m,d){d=d||{};
   $('#app').innerHTML=`<div class="stage">
     <p class="hint" id="hint">봉투를 눌러 열어 보세요</p>
     <button class="env" id="env" aria-label="봉투 열기">
       <span class="back"></span>
-      <span class="letter"><span class="k" id="lk"></span><span class="who" id="lw"></span></span>
+      <span class="letter"><svg class="holly" viewBox="0 0 46 34" aria-hidden="true"><ellipse cx="13" cy="14" rx="12" ry="6" transform="rotate(-25 13 14)" fill="#1f6b46"/><ellipse cx="33" cy="14" rx="12" ry="6" transform="rotate(25 33 14)" fill="#17583a"/><path d="M4 18Q13 12 22 18M24 18Q33 12 42 18" stroke="#0e3b2b" stroke-width="1" fill="none" opacity=".5"/><circle cx="19" cy="21" r="4.5" fill="#d42d44"/><circle cx="27" cy="21" r="4.5" fill="#d42d44"/><circle cx="23" cy="27" r="4.5" fill="#a8172c"/><circle cx="18" cy="19.5" r="1.2" fill="#fff" opacity=".6"/></svg><span class="k" id="lk"></span><span class="who" id="lw"></span></span>
       <span class="front"></span><span class="flap"></span><span class="seal"></span>
       <span class="to" id="to"></span>
     </button>
@@ -319,6 +337,15 @@ function route(){
     $('#app').innerHTML=`<section class="card"><h2>링크가 올바르지 않아요</h2><p class="muted">카카오톡에서 링크가 잘렸을 수 있어요. 진행자에게 링크를 다시 받아 주세요.</p></section>`;
   }
 }
+(()=>{const sv=$('#lights'),cs=['#ff4d5e','#ffd36b','#4fd18b','#6ab8ff'];
+const lay=()=>{const W=sv.clientWidth||400,n=Math.max(8,Math.round(W/26)),y=x=>8+Math.abs(Math.sin(x/W*Math.PI*Math.max(2,Math.round(W/200))))*12;sv.setAttribute('viewBox',`0 0 ${W} 34`);
+let d='M0 '+y(0).toFixed(1);for(let x=4;x<=W;x+=4)d+=' L'+x+' '+y(x).toFixed(1);
+let h=`<path d="${d}" fill="none" stroke="#2a2a2a" stroke-width="1.2" opacity=".55"/>`;for(let i=0;i<n;i++){const x=(i+.5)*W/n;h+=`<circle cx="${x.toFixed(1)}" cy="${(y(x)+5).toFixed(1)}" r="4" fill="${cs[i%4]}"/>`}sv.innerHTML=h};
+const lightsRO=new ResizeObserver(lay);lightsRO.observe(sv)})();
+(()=>{const c=$('#snow'),x=c.getContext('2d');if(!x||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let W,H,F=[];
+const size=()=>{const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);F=Array.from({length:Math.round(W/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.8,s:Math.random()*.5+.3,w:Math.random()*6}))};
+const snowRO=new ResizeObserver(size);snowRO.observe(c);
+const tick=t=>{x.clearRect(0,0,W,H);x.fillStyle='#ffffffd0';for(const f of F){f.y+=f.s;f.x+=Math.sin(t/1400+f.w)*.3;if(f.y>H){f.y=-4;f.x=Math.random()*W}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}requestAnimationFrame(tick)};requestAnimationFrame(tick)})();
 addEventListener('hashchange',route);
 route();
 }
