@@ -179,6 +179,7 @@ function setup(){
   const d=store.get('manito:form3')||{t:'한소망교회 목장 마니또',day:'12월 24일 성탄 예배',m:'우리 목장, 서로 축복하는 따뜻한 한 달 보내요!'};
   rows=Array.isArray(d.rows)&&d.rows.length?d.rows:[{n:'',f:false},{n:'',f:false},{n:'',f:false},{n:'',f:false}];
   $('#app').innerHTML=`
+  <div id="hist"></div>
   <section class="card">
     <details><summary>마니또 방식 한눈에 보기</summary>
     <ol class="rules">
@@ -202,6 +203,7 @@ function setup(){
   <div id="out"></div>`;
   $('#t').value=d.t;$('#m').value=d.m;$('#day').value=d.day||'';
   renderRows();
+  renderHist();
   $('#addp').onclick=()=>{rows.push({n:'',f:false});renderRows();saveForm();focusRow(rows.length-1)};
   ['t','m','day'].forEach(id=>$('#'+id).addEventListener('input',saveForm));
   $('#go').onclick=make;
@@ -240,15 +242,38 @@ function make(){
   const a=draw(names,fam);
   if(!a)return err.textContent='가족 묶음 조건으로는 추첨할 수 없어요. 묶음을 줄이거나 인원을 늘려 주세요.';
   const base=baseUrl();
-  const g=encode({v:'g',t,m,day,n:names,a});
-  const groupLink=base+'#g'+g;
-  const per=names.map((nm,i)=>({nm,link:base+'#p'+encode({v:'p',t,m,day,g:nm,r:names[a[i]]})}));
+  const rec={id:Date.now().toString(36)+Math.floor(Math.random()*1e4),at:Date.now(),t,m,day,names,a,base,
+    groupLink:base+'#g'+encode({v:'g',t,m,day,n:names,a}),short:null,
+    per:names.map((nm,i)=>base+'#p'+encode({v:'p',t,m,day,g:nm,r:names[a[i]]}))};
+  const hs=hist();hs.unshift(rec);saveHist(hs.slice(0,20));
+  renderHist();renderOut(rec,true);
+}
+const hist=()=>{const h=store.get('manito:draws');return Array.isArray(h)?h:[]};
+const saveHist=h=>store.set('manito:draws',h);
+const fmtAt=ms=>{const d=new Date(ms);return `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function renderHist(){
+  const box=$('#hist');if(!box)return;const hs=hist();
+  if(!hs.length){box.innerHTML='';return}
+  box.innerHTML=`<section class="card"><h2>내가 만든 추첨</h2>
+    <p class="muted">추첨한 링크는 이 휴대폰에 자동으로 저장돼요. <b>열기</b>를 누르면 단톡방 문구와 링크를 다시 볼 수 있어요.</p>
+    <ul class="plist">${hs.map((h,i)=>`<li><span style="flex:1"><b style="display:block">${esc(h.t)}</b><span class="muted">${fmtAt(h.at)} · ${h.names.length}명${i===0?' · 가장 최근':''}</span></span>
+      <button class="ghost sm" data-open="${esc(h.id)}">열기</button><button class="ghost sm" data-del="${esc(h.id)}" aria-label="삭제">삭제</button></li>`).join('')}</ul></section>`;
+  box.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const h=hist().find(x=>x.id===b.dataset.open);if(h)renderOut(h,true)});
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='정말 삭제';b.style.color='#d23b4a';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='삭제';b.style.color=''}},3000);return}
+    saveHist(hist().filter(x=>x.id!==b.dataset.del));const o=$('#out');if(o&&o.dataset.id===b.dataset.del)o.innerHTML='';renderHist();toast('삭제했어요')});
+}
+function renderOut(rec,scroll){
+  const {t,day,names,a,groupLink,base}=rec;
+  const per=rec.per.map((link,i)=>({nm:names[i],link}));
   const mk=l=>`🎁 ${t}\n링크를 눌러 '내 이름'을 입력하면 내가 몰래 챙겨 줄 마니또가 나와요!${day?`\n📅 공개일: ${day}`:''}\n(다른 사람 이름은 입력하지 말아 주세요 🤫)\n\n${l}`;
-  let msg=mk(groupLink);
+  let msg=mk(rec.short||groupLink);
+  $('#out').dataset.id=rec.id;
   $('#out').innerHTML=`
   <section class="card">
     <h2>2. 단톡방에 공유하기</h2>
-    <p class="muted">추첨이 끝났어요. 결과는 이 화면에 나오지 않으니 진행자도 함께 참여할 수 있어요. 아래 문구를 복사해 카카오톡 단톡방에 붙여 넣으세요.</p>
+    <p class="muted">${esc(fmtAt(rec.at))}에 추첨한 결과예요 · ${names.length}명. 결과는 이 화면에 나오지 않으니 진행자도 함께 참여할 수 있어요. 아래 문구를 복사해 카카오톡 단톡방에 붙여 넣으세요.</p>
+    <p class="muted">이 추첨은 위쪽 <b>내가 만든 추첨</b>에 저장돼요. 다른 폰에서도 찾으려면 카톡 <b>나와의 채팅</b>에도 문구를 보내 두세요.</p>
     ${base?'':'<p class="err">링크 주소가 비어 있어요. 아래 "링크 주소 설정"에 이 페이지 주소를 넣고 다시 추첨해 주세요.</p>'}
     <p class="muted" id="shortSt" aria-live="polite"></p>
     <div class="msgbox" id="msg"></div>
@@ -262,7 +287,7 @@ function make(){
   </section>
   <section class="card">
     <details><summary>진행자용: 전체 결과 보기</summary>
-      <p class="muted">결과를 보면 진행자는 비밀을 알게 돼요. 분쟁이 생겼을 때만 여세요. 이 화면을 닫거나 다시 추첨하면 결과는 사라지니, 필요하면 캡처해 두세요.</p>
+      <p class="muted">결과를 보면 진행자는 비밀을 알게 돼요. 분쟁이 생겼을 때만 여세요.</p>
       <button class="ghost sm" id="reveal">결과 보기</button><div id="resv"></div>
     </details>
   </section>
@@ -274,17 +299,18 @@ function make(){
   </section>`;
   $('#msg').textContent=msg;
   const run=++make.run;
-  if(/^https:/.test(groupLink)){
+  if(rec.short){$('#shortSt').textContent='짧은 링크예요. 눌렀을 때 같은 추첨으로 연결돼요.'}
+  else if(/^https:/.test(groupLink)){
     $('#shortSt').textContent='링크를 짧게 줄이는 중이에요…';
-    shorten(groupLink).then(sl=>{if(run!==make.run)return;msg=mk(sl);$('#msg').textContent=msg;$('#shortSt').textContent='짧은 링크로 바꿨어요. 눌렀을 때 같은 추첨으로 연결돼요.'})
+    shorten(groupLink).then(sl=>{const hs=hist(),h=hs.find(x=>x.id===rec.id);if(h){h.short=sl;saveHist(hs)}rec.short=sl;if(run!==make.run)return;msg=mk(sl);$('#msg').textContent=msg;$('#shortSt').textContent='짧은 링크로 바꿨어요. 눌렀을 때 같은 추첨으로 연결돼요.'})
       .catch(()=>{if(run!==make.run)return;$('#shortSt').textContent='짧은 링크를 만들지 못해서 긴 링크를 그대로 넣었어요. 긴 링크도 똑같이 잘 열려요.'});
   }
   $('#base').value=base;
   $('#cpMsg').onclick=()=>copy(msg,'단톡방 문구를 복사했어요');
-  document.querySelectorAll('.plist button').forEach(b=>b.onclick=()=>{const p=per[b.dataset.i];copy(`🎁 ${t}\n${p.nm}님만 보는 마니또 링크예요 🤫\n${p.link}`,`${p.nm}님 링크를 복사했어요`)});
+  document.querySelectorAll('#out .plist button').forEach(b=>b.onclick=()=>{const p=per[b.dataset.i];copy(`🎁 ${t}\n${p.nm}님만 보는 마니또 링크예요 🤫\n${p.link}`,`${p.nm}님 링크를 복사했어요`)});
   $('#reveal').onclick=()=>{$('#resv').innerHTML=`<table class="res">${names.map((nm,i)=>`<tr><td>${esc(nm)}</td><td>→</td><td><b>${esc(names[a[i]])}</b></td></tr>`).join('')}</table>`};
   $('#saveBase').onclick=()=>{const v=$('#base').value.trim().split('#')[0];store.set('manito:base',v||null);make();toast('주소를 저장했어요')};
-  $('#out').scrollIntoView({behavior:'smooth'});
+  if(scroll)$('#out').scrollIntoView({behavior:'smooth'});
 }
 make.run=0;
 /* is.gd JSONP shortener; rejects on any failure so the long link stays */
