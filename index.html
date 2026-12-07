@@ -140,19 +140,20 @@ const US='\x1f',RS='\x1e',DF='\x02';
 const dz=(k,v)=>v===DEF[k]?DF:(v||''),uz=(k,v)=>v===DF?DEF[k]:v;
 function encode(obj){
   const f=[dz('t',obj.t),dz('m',obj.m),dz('day',obj.day)];
-  if(obj.v==='g')f.push(obj.n.join(RS),obj.a.map(i=>String.fromCharCode(33+i)).join(''));else f.push(obj.g,obj.r);
+  if(obj.v==='g'||obj.v==='a')f.push(obj.n.join(RS),obj.a.map(i=>String.fromCharCode(33+i)).join(''));else f.push(obj.g,obj.r);
+  if(obj.v==='a')f.push(obj.s||'',(obj.at||0).toString(36));
   const b=new TextEncoder().encode(f.join(US)),k=crypto.getRandomValues(new Uint8Array(2)),m=ks(k[0],k[1],b.length);
-  const all=[obj.v==='g'?2:3,k[0],k[1],...b.map((x,i)=>x^m[i])];let x=0n;for(const v of all)x=x*256n+BigInt(v);
+  const all=[{g:2,p:3,a:4}[obj.v],k[0],k[1],...b.map((x,i)=>x^m[i])];let x=0n;for(const v of all)x=x*256n+BigInt(v);
   let s='';while(x>0n){s=B62[Number(x%62n)]+s;x/=62n}return s;
 }
 function decode(s){
   let x=0n;for(const c of s){const i=B62.indexOf(c);if(i<0)throw 0;x=x*62n+BigInt(i)}
   const a=[];while(x>0n){a.unshift(Number(x%256n));x/=256n}
-  const ver=a[0];if(ver<1||ver>3)throw 0;const m=ks(a[1],a[2],a.length-3);
+  const ver=a[0];if(ver<1||ver>4)throw 0;const m=ks(a[1],a[2],a.length-3);
   const txt=new TextDecoder().decode(new Uint8Array(a.slice(3).map((v,i)=>v^m[i])));
   if(ver===1)return JSON.parse(txt);
   const f=txt.split(US),o={t:uz('t',f[0]),m:uz('m',f[1]),day:uz('day',f[2])};
-  if(ver===2){o.v='g';o.n=f[3].split(RS);o.a=[...f[4]].map(c=>c.charCodeAt(0)-33);if(o.a.length!==o.n.length)throw 0}
+  if(ver===2||ver===4){o.v=ver===2?'g':'a';o.n=f[3].split(RS);o.a=[...f[4]].map(c=>c.charCodeAt(0)-33);if(o.a.length!==o.n.length)throw 0;if(ver===4){o.s=f[5]||'';o.at=parseInt(f[6]||'0',36)||0}}
   else{o.v='p';o.g=f[3];o.r=f[4]}
   return o;
 }
@@ -279,6 +280,14 @@ function renderOut(rec,scroll){
     <div class="msgbox" id="msg"></div>
     <button class="btn" id="cpMsg">문구 복사하기</button>
   </section>
+  <section class="card" style="border:2px solid var(--gold)">
+    <h2>진행자 전용 링크</h2>
+    <p class="muted">이 링크를 열면 <b>언제든, 어느 휴대폰에서든</b> 지금 이 화면(단톡방 문구, 개인 링크, 결과)이 다시 열려요. 카톡 <b>나와의 채팅</b>에 보내 두세요.</p>
+    <p class="muted" style="color:#d23b4a">전체 결과가 들어 있는 링크라 단톡방에는 올리지 마세요.</p>
+    <p class="muted" id="admSt" aria-live="polite"></p>
+    <div class="msgbox" id="adm"></div>
+    <button class="btn" id="cpAdm" style="background:var(--pine)">진행자 링크 복사하기</button>
+  </section>
   <section class="card">
     <details><summary>더 비밀스럽게: 한 명씩 개인 링크 보내기</summary>
       <p class="muted">단톡방 링크는 누가 남의 이름을 입력해 보면 결과가 보일 수 있어요. 각자에게 1:1 카톡으로 아래 개인 링크를 보내면 자기 마니또만 볼 수 있습니다. 같은 추첨 결과예요.</p>
@@ -299,17 +308,28 @@ function renderOut(rec,scroll){
   </section>`;
   $('#msg').textContent=msg;
   const run=++make.run;
-  if(rec.short){$('#shortSt').textContent='짧은 링크예요. 눌렀을 때 같은 추첨으로 연결돼요.'}
+  const upd=(k,v)=>{rec[k]=v;const hs=hist(),h=hs.find(x=>x.id===rec.id);if(h){h[k]=v;saveHist(hs)}};
+  let admin=rec.admin||'';
+  const showAdm=st=>{if(run!==make.run)return;$('#adm').textContent=admin;$('#admSt').textContent=st||''};
+  const makeAdmin=()=>{
+    if(rec.admin)return showAdm('');
+    admin=base+'#a'+encode({v:'a',t,m:rec.m,day,n:names,a,s:rec.short||'',at:rec.at});
+    if(!/^https:/.test(admin))return showAdm('');
+    showAdm('진행자 링크를 짧게 줄이는 중이에요…');
+    shorten(admin).then(sl=>{admin=sl;upd('admin',sl);showAdm('')}).catch(()=>{upd('admin',admin);showAdm('')});
+  };
+  if(rec.short){$('#shortSt').textContent='짧은 링크예요. 눌렀을 때 같은 추첨으로 연결돼요.';makeAdmin()}
   else if(/^https:/.test(groupLink)){
     $('#shortSt').textContent='링크를 짧게 줄이는 중이에요…';
-    shorten(groupLink).then(sl=>{const hs=hist(),h=hs.find(x=>x.id===rec.id);if(h){h.short=sl;saveHist(hs)}rec.short=sl;if(run!==make.run)return;msg=mk(sl);$('#msg').textContent=msg;$('#shortSt').textContent='짧은 링크로 바꿨어요. 눌렀을 때 같은 추첨으로 연결돼요.'})
-      .catch(()=>{if(run!==make.run)return;$('#shortSt').textContent='짧은 링크를 만들지 못해서 긴 링크를 그대로 넣었어요. 긴 링크도 똑같이 잘 열려요.'});
-  }
+    shorten(groupLink).then(sl=>{upd('short',sl);if(run!==make.run)return;msg=mk(sl);$('#msg').textContent=msg;$('#shortSt').textContent='짧은 링크로 바꿨어요. 눌렀을 때 같은 추첨으로 연결돼요.';makeAdmin()})
+      .catch(()=>{if(run!==make.run)return;$('#shortSt').textContent='짧은 링크를 만들지 못해서 긴 링크를 그대로 넣었어요. 긴 링크도 똑같이 잘 열려요.';makeAdmin()});
+  } else makeAdmin();
+  $('#cpAdm').onclick=()=>{if(!admin)return toast('잠시 후 다시 눌러 주세요');copy(`🔐 [진행자용] ${t}\n추첨 결과 화면을 다시 여는 링크예요. 단톡방에 올리지 마세요.\n${admin}`,'진행자 링크를 복사했어요')};
   $('#base').value=base;
   $('#cpMsg').onclick=()=>copy(msg,'단톡방 문구를 복사했어요');
   document.querySelectorAll('#out .plist button').forEach(b=>b.onclick=()=>{const p=per[b.dataset.i];copy(`🎁 ${t}\n${p.nm}님만 보는 마니또 링크예요 🤫\n${p.link}`,`${p.nm}님 링크를 복사했어요`)});
   $('#reveal').onclick=()=>{$('#resv').innerHTML=`<table class="res">${names.map((nm,i)=>`<tr><td>${esc(nm)}</td><td>→</td><td><b>${esc(names[a[i]])}</b></td></tr>`).join('')}</table>`};
-  $('#saveBase').onclick=()=>{const v=$('#base').value.trim().split('#')[0];store.set('manito:base',v||null);make();toast('주소를 저장했어요')};
+  $('#saveBase').onclick=()=>{const v=$('#base').value.trim().split('#')[0];store.set('manito:base',v||null);if($('#go'))make();toast('주소를 저장했어요')};
   if(scroll)$('#out').scrollIntoView({behavior:'smooth'});
 }
 make.run=0;
@@ -390,6 +410,19 @@ function groupView(d,code){
     $('#other').onclick=list;
   } else list();
 }
+function adminView(d,h){
+  $('#ttl').textContent=d.t;$('#sub').textContent='진행자 화면 · 저장해 둔 추첨이에요';
+  const base=baseUrl(),id='a'+h.slice(1,15);
+  let rec=hist().find(x=>x.id===id||(d.s&&x.short===d.s));
+  if(!rec){
+    rec={id,at:d.at||Date.now(),t:d.t,m:d.m,day:d.day,names:d.n,a:d.a,base,
+      groupLink:base+'#g'+encode({v:'g',t:d.t,m:d.m,day:d.day,n:d.n,a:d.a}),short:d.s||null,
+      per:d.n.map((nm,i)=>base+'#p'+encode({v:'p',t:d.t,m:d.m,day:d.day,g:nm,r:d.n[d.a[i]]})),admin:base+'#'+h};
+    const hs=hist();hs.unshift(rec);saveHist(hs.slice(0,20));
+  }
+  $('#app').innerHTML=`<div id="out"></div><div id="hist"></div><section class="card"><a class="btn" style="display:grid;place-items:center;text-decoration:none" href="${esc(base)}">새 추첨 만들기</a></section>`;
+  renderOut(rec,false);renderHist();
+}
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(!h){$('#ttl').textContent='한소망교회 목장 마니또';return setup()}
@@ -397,6 +430,7 @@ function route(){
     const d=decode(h.slice(1));
     if(h[0]==='g'&&d.v==='g')return groupView(d,h.slice(1));
     if(h[0]==='p'&&d.v==='p'){header(d.t);return envelope(d.g,d.r,d.m,d)}
+    if(h[0]==='a'&&d.v==='a')return adminView(d,h);
     throw 0;
   }catch(e){
     $('#app').innerHTML=`<section class="card"><h2>링크가 올바르지 않아요</h2><p class="muted">카카오톡에서 링크가 잘렸을 수 있어요. 진행자에게 링크를 다시 받아 주세요.</p></section>`;
